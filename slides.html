@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iVALT Agent Approval Platform — Discussion Slides</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0A1628;
+      --ink-2: #132741;
+      --ink-3: #1D3A5C;
+      --paper: #F6F8FC;
+      --white: #FFFFFF;
+      --teal: #2DD4BF;
+      --teal-deep: #0E9384;
+      --blue: #3B5BDB;
+      --slate: #5A6B85;
+      --slate-lt: #8496AC;
+      --line: #DCE3EE;
+      --line-dk: #24405F;
+      --green: #2F7A4F;
+      --amber: #B26B08;
+      --red: #B93A2B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: 'Archivo', system-ui, sans-serif;
+      line-height: 1.15;
+      letter-spacing: -0.02em
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace
+    }
+
+    /* ---------- deck ---------- */
+    .deck {
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow-y: auto;
+      padding: 92px 56px 96px;
+    }
+
+    .slide.on {
+      display: block;
+    }
+
+    .slide.dark {
+      background:
+        radial-gradient(120% 90% at 82% 8%, #1E3F6B 0%, transparent 58%),
+        radial-gradient(100% 80% at 6% 96%, #0D3B3E 0%, transparent 55%),
+        linear-gradient(168deg, #081221 0%, #0A1628 45%, #102A47 100%);
+      color: #EAF1F9;
+    }
+
+    .slide.dark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(var(--line-dk) 1px, transparent 1px), linear-gradient(90deg, var(--line-dk) 1px, transparent 1px);
+      background-size: 72px 72px;
+      opacity: .16;
+      pointer-events: none;
+    }
+
+    .slide.dark>* {
+      position: relative;
+      z-index: 2;
+    }
+
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* ---------- top frame ---------- */
+    .frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 22px;
+      background: rgba(246, 248, 252, .92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .frame .nm {
+      font-family: 'Archivo';
+      font-weight: 700;
+      font-size: .7rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .frame .nm img {
+      width: 64px;
+      flex: none;
+    }
+
+    .frame .nm span {
+      display: block;
+      color: var(--slate);
+      border-left: 1px solid var(--line);
+      padding-left: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .frame .right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .frame .ctr {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .72rem;
+      color: var(--slate);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 5px 12px;
+    }
+
+    .frame .menu {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .08em;
+      background: var(--ink);
+      color: #EAF1F9;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    .frame .menu:hover {
+      opacity: .85;
+    }
+
+    /* ---------- progress ---------- */
+    .rail {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      background: var(--line);
+      z-index: 50;
+    }
+
+    .rail span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--teal-deep), var(--teal));
+      transition: width .3s ease;
+    }
+
+    /* ---------- controls ---------- */
+    .navrow {
+      position: fixed;
+      bottom: 16px;
+      right: 22px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navrow button {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--white);
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 1rem;
+      transition: all .15s;
+      box-shadow: 0 2px 8px rgba(10, 22, 40, .08);
+    }
+
+    .navrow button:hover:not(:disabled) {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink)
+    }
+
+    .navrow button:disabled {
+      opacity: .32;
+      cursor: default
+    }
+
+    .navrow .hint {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .08em;
+      color: var(--slate-lt);
+      margin-right: 6px;
+    }
+
+    /* ---------- overview grid ---------- */
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 18, 33, .9);
+      backdrop-filter: blur(8px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 72px 40px 40px;
+      align-content: start;
+      overflow-y: auto;
+    }
+
+    .ov button {
+      font-family: 'Archivo';
+      font-weight: 600;
+      font-size: .78rem;
+      text-align: left;
+      color: #EAF1F9;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 6px;
+      padding: 13px 15px;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: border-color .15s, background .15s;
+    }
+
+    .ov button:hover {
+      background: rgba(255, 255, 255, .1);
+      border-color: var(--teal);
+    }
+
+    .ov button .k {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .12em;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .ov button.cur {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, .12);
+    }
+
+    /* ---------- typography ---------- */
+    .kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--teal-deep);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kicker .n {
+      border: 1px solid rgba(14, 147, 132, .4);
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-weight: 600;
+    }
+
+    .slide.dark .kicker {
+      color: var(--teal);
+    }
+
+    .slide.dark .kicker .n {
+      border-color: rgba(45, 212, 191, .35);
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 3.8vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      max-width: 26ch;
+    }
+
+    .slide.dark h2 {
+      color: #EAF1F9;
+    }
+
+    .sub {
+      font-size: 1rem;
+      color: var(--slate);
+      max-width: 68ch;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .slide.dark .sub {
+      color: #A9C1D8;
+    }
+
+    p {
+      max-width: 74ch;
+      margin-bottom: 14px;
+      font-size: .95rem
+    }
+
+    strong {
+      font-weight: 600
+    }
+
+    /* ---------- cards ---------- */
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 18px 0
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 18px 22px;
+    }
+
+    .card h3 {
+      font-size: .98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card ul {
+      list-style: none
+    }
+
+    .card li {
+      font-size: .86rem;
+      color: var(--slate);
+      padding: 4px 0 4px 17px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .card li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      width: 7px;
+      height: 1.5px;
+      background: var(--slate-lt);
+    }
+
+    .card.reuse {
+      border-top: 3px solid var(--teal-deep)
+    }
+
+    .card.new {
+      border-top: 3px solid var(--blue)
+    }
+
+    .dark-card {
+      background: rgba(255, 255, 255, .04);
+      border-color: var(--line-dk);
+    }
+
+    .dark-card h3 {
+      color: #EAF1F9;
+    }
+
+    .dark-card li {
+      color: #A9C1D8;
+    }
+
+    /* ---------- callouts ---------- */
+    .call {
+      border-left: 3px solid var(--blue);
+      background: var(--white);
+      padding: 16px 22px;
+      margin: 18px 0;
+      border-radius: 0 4px 4px 0;
+      box-shadow: 0 1px 2px rgba(10, 22, 40, .05);
+    }
+
+    .call.key {
+      border-left-color: var(--teal-deep);
+      background: #EEFBF8;
+    }
+
+    .call.warn {
+      border-left-color: var(--amber);
+      background: #FDF7EC;
+    }
+
+    .call .ct {
+      font-family: 'Archivo';
+      font-weight: 700;
+      font-size: .7rem;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 7px;
+    }
+
+    .call p:last-child {
+      margin-bottom: 0;
+      font-size: .93rem
+    }
+
+    /* ---------- chain ---------- */
+    .chain {
+      position: relative;
+      padding-left: 28px;
+      margin: 4px 0 14px;
+    }
+
+    .chain::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 1px;
+      background: var(--line);
+    }
+
+    .node {
+      position: relative;
+      padding: 0 0 13px;
+    }
+
+    .node:last-child {
+      padding-bottom: 0;
+    }
+
+    .node::before {
+      content: "";
+      position: absolute;
+      left: -27px;
+      top: 5px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--slate-lt);
+    }
+
+    .node.act::before {
+      border-color: var(--teal-deep);
+      background: var(--teal-deep);
+    }
+
+    .node .st {
+      font-family: 'Archivo';
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: 1px;
+    }
+
+    .node .sd {
+      font-size: .82rem;
+      color: var(--slate);
+      max-width: 72ch;
+      line-height: 1.5;
+    }
+
+    .slide.dark .node .sd {
+      color: #89A5C2;
+    }
+
+    .slide.dark .node::before {
+      background: var(--ink);
+    }
+
+    /* ---------- factor strip (dark) ---------- */
+    .fs-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .fs {
+      border: 1px solid var(--line-dk);
+      border-radius: 3px;
+      padding: 12px 13px 14px;
+      background: rgba(255, 255, 255, .028);
+    }
+
+    .fs .n {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem;
+      color: var(--teal);
+      letter-spacing: .1em;
+    }
+
+    .fs .t {
+      font-family: 'Archivo';
+      font-weight: 600;
+      font-size: .88rem;
+      margin-top: 4px;
+    }
+
+    .fs .d {
+      font-size: .7rem;
+      color: #88A4C0;
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    /* light variant */
+    .fs-row.lite .fs {
+      border-color: var(--line);
+      background: var(--white);
+    }
+
+    .fs-row.lite .fs .d {
+      color: var(--slate);
+    }
+
+    /* ---------- notice banner ---------- */
+    .notice {
+      margin: 20px 0 0;
+      border: 1px solid rgba(45, 212, 191, .5);
+      border-radius: 6px;
+      background: linear-gradient(150deg, rgba(14, 147, 132, .16) 0%, rgba(45, 212, 191, .06) 100%);
+      padding: 20px 26px;
+    }
+
+    .notice .nt-line {
+      font-family: 'Archivo';
+      font-weight: 700;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      letter-spacing: -0.02em;
+      color: #EAF1F9;
+      margin-bottom: 6px;
+    }
+
+    .notice .nt-line strong {
+      color: var(--teal);
+    }
+
+    .notice .nt-sub {
+      color: #A9C1D8;
+      font-size: .9rem;
+      max-width: 68ch;
+      line-height: 1.55;
+    }
+
+    .notice .nt-sub strong {
+      color: #EAF1F9;
+    }
+
+    /* light variant */
+    .notice.lite {
+      background: linear-gradient(150deg, #EEFBF8 0%, #F6FCFB 100%);
+      border-color: rgba(14, 147, 132, .45);
+    }
+
+    .notice.lite .nt-line {
+      color: var(--ink);
+    }
+
+    .notice.lite .nt-line strong {
+      color: var(--teal-deep);
+    }
+
+    .notice.lite .nt-sub {
+      color: var(--slate);
+    }
+
+    .notice.lite .nt-sub strong {
+      color: var(--ink);
+    }
+
+    /* ---------- rec banner ---------- */
+    .rec {
+      background: linear-gradient(150deg, #0A1628 0%, #123453 100%);
+      border-radius: 6px;
+      padding: 24px 30px;
+      color: #EAF1F9;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rec::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 200px;
+      height: 200px;
+      border: 1px solid rgba(45, 212, 191, .16);
+      border-radius: 50%;
+    }
+
+    .rec .rl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .64rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    .rec h3 {
+      font-size: clamp(1.2rem, 2.3vw, 1.5rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+      max-width: 34ch;
+      position: relative;
+      z-index: 2;
+      color: #EAF1F9;
+    }
+
+    .rec p {
+      color: #A9C1D8;
+      max-width: 64ch;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 2;
+      font-size: .9rem;
+    }
+
+    /* ---------- gap strip ---------- */
+    .gaprow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 16px 0 6px;
+    }
+
+    .gap {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--white);
+      padding: 13px 14px;
+    }
+
+    .gap .n {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .1em;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+
+    .gap .t {
+      font-family: 'Archivo';
+      font-weight: 600;
+      font-size: .8rem;
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .gap .d {
+      font-size: .7rem;
+      color: var(--slate);
+      line-height: 1.45;
+    }
+
+    /* ---------- misc ---------- */
+    .h3 {
+      font-size: .98rem;
+      font-weight: 700;
+      margin: 18px 0 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .h3 .sep {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .15em;
+      color: var(--slate-lt);
+      text-transform: uppercase;
+    }
+
+    .discuss {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border: 1px dashed rgba(59, 91, 219, .45);
+      border-radius: 3px;
+      padding: 4px 11px;
+      margin: 6px 0 0;
+      background: rgba(59, 91, 219, .05);
+    }
+
+    .discuss::before {
+      content: "♪";
+      font-size: .8rem;
+    }
+
+    .slide.dark .discuss {
+      color: var(--teal);
+      border-color: rgba(45, 212, 191, .45);
+      background: rgba(45, 212, 191, .06);
+    }
+
+    .q {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .84em;
+      background: #EAF0F8;
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: var(--ink-3);
+    }
+
+    .slide.dark .q {
+      background: rgba(234, 240, 248, .1);
+      color: #C6D8EA;
+    }
+
+    /* ---------- cover ---------- */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100%;
+    }
+
+    .cover .logo {
+      width: 88px;
+      margin-bottom: 22px;
+    }
+
+    .cover h1 {
+      font-size: clamp(2.4rem, 5.2vw, 3.9rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      max-width: 20ch;
+      margin-bottom: 16px;
+      color: #EAF1F9;
+    }
+
+    .cover h1 .lo {
+      display: block;
+      color: #7FA2C6;
+      font-weight: 600;
+      font-size: .42em;
+      letter-spacing: -0.01em;
+      margin-top: 14px;
+      max-width: 44ch;
+      line-height: 1.35;
+    }
+
+    .cover .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-top: 34px;
+      border-top: 1px solid var(--line-dk);
+    }
+
+    .cover .meta div {
+      padding: 12px 24px 12px 0;
+      margin-right: 24px;
+      border-right: 1px solid var(--line-dk);
+    }
+
+    .cover .meta div:last-child {
+      border-right: none;
+    }
+
+    .cover .meta dt {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .6rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: #6E8CAC;
+      margin-bottom: 3px;
+    }
+
+    .cover .meta dd {
+      font-size: .84rem;
+      font-weight: 500;
+      color: #E3ECF6;
+    }
+
+    /* pipeline strip */
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 6px 0 0;
+    }
+
+    .pipeline .step {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .05em;
+      color: #C6D8EA;
+      border: 1px solid var(--line-dk);
+      border-radius: 20px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .pipeline .step b {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .pipeline .arrow {
+      color: #44618A;
+    }
+
+    @media (max-width: 900px) {
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      .fs-row,
+      .gaprow {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .slide {
+        padding: 84px 26px 92px;
+      }
+
+      .navrow .hint,
+      .frame .nm span {
+        display: none;
+      }
+
+      .ov {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 68px 20px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="deck" id="deck">
+
+    <!-- 01 cover -->
+    <section class="slide dark on">
+      <div class="shell cover">
+        <img class="logo" src="https://www.ivalt.com/logo.png" alt="iVALT" />
+        <div class="kicker"><span class="n">01</span> For leadership · internal</div>
+        <h1>AI agents need a human they can't fake.
+          <span class="lo">We already own the proof. This meeting decides whether we build the layer that makes iVALT
+            the authorization standard for autonomous AI.</span>
+        </h1>
+        <dl class="meta">
+          <div>
+            <dt>Presented by</dt>
+            <dd>Jaskaran Singh, Engineering</dd>
+          </div>
+          <div>
+            <dt>Partner</dt>
+            <dd>TechNuff — agentic AI</dd>
+          </div>
+          <div>
+            <dt>Decision due</dt>
+            <dd>Endorse · legal review · commercial</dd>
+          </div>
+        </dl>
+        <div class="fs-row">
+          <div class="fs">
+            <div class="n">01</div>
+            <div class="t">Biometric</div>
+            <div class="d">Right human present</div>
+          </div>
+          <div class="fs">
+            <div class="n">02</div>
+            <div class="t">Device ID</div>
+            <div class="d">Bound handset</div>
+          </div>
+          <div class="fs">
+            <div class="n">03</div>
+            <div class="t">Geofence</div>
+            <div class="d">Authorized location</div>
+          </div>
+          <div class="fs">
+            <div class="n">04</div>
+            <div class="t">Time window</div>
+            <div class="d">Authorized hours</div>
+          </div>
+          <div class="fs">
+            <div class="n">05</div>
+            <div class="t">App context</div>
+            <div class="d">No replay</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 why now -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">02</span> Why now</div>
+        <h2>Agents are deploying faster than accountability.</h2>
+        <p class="sub">Autonomous AI is moving into insurance, finance and healthcare today. The mechanism to authorize
+          an agent's actions — with a defensible record — is not being built by anyone.</p>
+        <div class="call key">
+          <div class="ct">The regulator's question</div>
+          <p>Not "did the AI perform well?" but <strong>"who authorized this action?"</strong> The answer "a session
+            token" will not pass. "A specific verified person, at a place and time, cryptographically bound to this
+            exact action" will.</p>
+        </div>
+        <div class="call">
+          <div class="ct">Confirmed by the partner</div>
+          <p>Raj (TechNuff): audit and messaging capability is <strong>mandatory</strong> across finance, banking,
+            healthcare and insurance. A customer telling us the market is larger than the contract.</p>
+        </div>
+        <div class="discuss">Do we agree the accountability gap is real and forming now?</div>
+      </div>
+    </section>
+
+    <!-- 03 we own the hard part -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">03</span> The proof we already own</div>
+        <h2>We've already built the hardest part.</h2>
+        <p class="sub">Five factors, verified on demand, cryptographically signed — the exact proof a regulator asks
+          for. In production today.</p>
+        <div class="fs-row lite">
+          <div class="fs">
+            <div class="n">01</div>
+            <div class="t">Biometric</div>
+            <div class="d">Right human present</div>
+          </div>
+          <div class="fs">
+            <div class="n">02</div>
+            <div class="t">Device ID</div>
+            <div class="d">Registered, bound handset</div>
+          </div>
+          <div class="fs">
+            <div class="n">03</div>
+            <div class="t">Geofence</div>
+            <div class="d">An authorized location</div>
+          </div>
+          <div class="fs">
+            <div class="n">04</div>
+            <div class="t">Time window</div>
+            <div class="d">Within authorized hours</div>
+          </div>
+          <div class="fs">
+            <div class="n">05</div>
+            <div class="t">App context</div>
+            <div class="d">Genuine request, not replay</div>
+          </div>
+        </div>
+        <p style="font-size:.86rem;color:var(--slate);margin-top:12px">Plus PKI, server-to-app encryption, registered
+          device binding and push infrastructure — all already in production.</p>
+        <div class="notice lite">
+          <div class="nt-line">This is <strong>not</strong> a rebuild of identity.</div>
+          <div class="nt-sub">Everything above ships <strong>exactly as it is</strong>. Only the decision layer is
+            new.</div>
+        </div>
+        <div class="discuss">The hard part is done — what remains is a decision layer on top.</div>
+      </div>
+    </section>
+
+    <!-- 04 how it surfaced -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">04</span> How it surfaced</div>
+        <h2>A partner asked for logs. They needed a product.</h2>
+        <div class="chain">
+          <div class="node act">
+            <div class="st">TechNuff asked for "audit logs"</div>
+            <div class="sd">We shared the existing API docs — which answered a question nobody asked.</div>
+          </div>
+          <div class="node act">
+            <div class="st">Clarification meeting — Raj &amp; Majid</div>
+            <div class="sd">They showed ~15 mockups. Their AI agents (insurance client) need human approval with full
+              context — and a record that holds up for five years.</div>
+          </div>
+          <div class="node act">
+            <div class="st">Decision recorded</div>
+            <div class="sd">iVALT owns approval messages, history and audit trail. Both systems stay decoupled.</div>
+          </div>
+        </div>
+        <div class="call">
+          <div class="ct">The reveal</div>
+          <p>Of the fifteen screens they designed, <strong>only the sign-in screen exists today</strong>. Everything
+            else assumes context the current app has no model for.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 the product -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">05</span> What the product is</div>
+        <h2>Human-in-the-loop approval, done right.</h2>
+        <div class="grid2">
+          <div class="card">
+            <h3>What a human sees before deciding</h3>
+            <ul>
+              <li>Originating agent, confidence, risk level</li>
+              <li>Proposed action with before/after view</li>
+              <li>Policy checks — pass / warning / fail</li>
+              <li>Agent's reasoning and evidence documents</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>The record it produces</h3>
+            <ul>
+              <li>Three outcomes — approve / reject / request changes</li>
+              <li>Structured reason codes plus notes</li>
+              <li>Per-user queue with pending badging</li>
+              <li>Append-only audit, ~5-year retention</li>
+            </ul>
+          </div>
+        </div>
+        <div class="call key">
+          <div class="ct">Why this is a product, not a patch</div>
+          <p>Every regulated vertical will need this exact mechanism. Nothing in the design is insurance-specific.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 why new -->
+    <section class="slide dark">
+      <div class="shell">
+        <div class="kicker"><span class="n">06</span> Why a new product</div>
+        <h2>Why not extend the app that pays the bills?</h2>
+        <p class="sub">Because the existing app does authentication well <em>because</em> it is simple. Three reasons
+          it stays untouched:</p>
+        <div class="chain">
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">The cash cow stays safe</div>
+            <div class="sd">No regression risk to live customer integrations from a fast-moving new product line.</div>
+          </div>
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">Simplicity is what customers bought</div>
+            <div class="sd">One tap, yes or no, under a minute. Context, evidence and queues don't belong there.</div>
+          </div>
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">Different questions</div>
+            <div class="sd">"Is this you?" is stateless. "Should this agent do this specific thing?" is a lifecycle.
+              Retrofitting a stateful model costs more than building it cleanly.</div>
+          </div>
+        </div>
+        <div class="rec" style="margin-top:20px">
+          <div class="rl">Recommendation</div>
+          <h3>A new application and backend, built on the identity stack we already own.</h3>
+          <p>Existing application remains in production, unchanged and uninterrupted.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 defensibility -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">07</span> The defensibility engine</div>
+        <h2>The decision that makes the record defensible.</h2>
+        <p class="sub">Verification happens per decision, not per session.</p>
+        <div class="call key">
+          <div class="ct">Why session trust is not enough</div>
+          <p>Login proves <em>a session</em> acted. Per-decision verification proves <strong>a specific verified person,
+            on their registered device, inside their authorized location and time window, at a recorded timestamp —
+            bound to this exact action.</strong> That is the difference between a log line and a regulator-grade
+            record.</p>
+        </div>
+        <div class="call warn">
+          <div class="ct">Corollary</div>
+          <p>A failed verification returns the request to <strong>pending</strong>, never <strong>rejected</strong>.
+            "I couldn't prove who I am" and "I reject this proposal" are different events — conflating them corrupts
+            both the record and the agent's feedback loop.</p>
+        </div>
+        <div class="pipeline">
+          <span class="step"><b>1</b> Agent submits</span>
+          <span class="arrow">→</span>
+          <span class="step"><b>2</b> Backend stores &amp; checks</span>
+          <span class="arrow">→</span>
+          <span class="step"><b>3</b> Human reviews</span>
+          <span class="arrow">→</span>
+          <span class="step"><b>4</b> Five-factor verify</span>
+          <span class="arrow">→</span>
+          <span class="step"><b>5</b> Assertion bound to decision</span>
+          <span class="arrow">→</span>
+          <span class="step"><b>6</b> Agent resumes / revises</span>
+        </div>
+        <p style="font-size:.82rem;color:var(--slate);margin-top:6px;margin-bottom:0">iVALT owns the record end to end;
+          TechNuff's agents talk only through APIs.</p>
+      </div>
+    </section>
+
+    <!-- 08 what it takes -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">08</span> What it takes</div>
+        <h2>The build is smaller than it looks.</h2>
+        <div class="grid2">
+          <div class="card reuse">
+            <h3>Reused unchanged</h3>
+            <ul>
+              <li>Registration, email &amp; SMS verification</li>
+              <li>Biometrics, device binding</li>
+              <li>Five-factor engine, PKI, encryption</li>
+              <li>Push infrastructure</li>
+            </ul>
+          </div>
+          <div class="card new">
+            <h3>Newly built</h3>
+            <ul>
+              <li>Agent-facing API — submission, polling, webhooks</li>
+              <li>Request lifecycle + revision loop</li>
+              <li>Review UI — checks, evidence, reasoning, diffs</li>
+              <li>Queues, history, append-only audit</li>
+            </ul>
+          </div>
+        </div>
+        <h3 class="h3">Engineering items to resolve <span class="sep">// none are blockers to the decision</span></h3>
+        <div class="gaprow">
+          <div class="gap">
+            <div class="n">01</div>
+            <div class="t">Factor-level failures</div>
+            <div class="d">API must say which factor failed — remedies differ per factor.</div>
+          </div>
+          <div class="gap">
+            <div class="n">02</div>
+            <div class="t">Visible countdown</div>
+            <div class="d">~60s verification window must be surfaced, not silent.</div>
+          </div>
+          <div class="gap">
+            <div class="n">03</div>
+            <div class="t">Batch verification</div>
+            <div class="d">One verify for several low-risk approvals, or strictly one per decision?</div>
+          </div>
+          <div class="gap">
+            <div class="n">04</div>
+            <div class="t">Push limits (~4KB)</div>
+            <div class="d">Push carries summary + risk; app fetches full context on open.</div>
+          </div>
+          <div class="gap">
+            <div class="n">05</div>
+            <div class="t">No bypass degraded mode</div>
+            <div class="d">Identity down → read-only review. Decisions blocked, no workaround.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 pause -->
+    <section class="slide">
+      <div class="shell">
+        <div class="kicker"><span class="n">09</span> The one pause-worthy item</div>
+        <h2>One thing should slow us down — and it isn't engineering.</h2>
+        <div class="call warn">
+          <div class="ct">Data ownership &amp; regulatory exposure</div>
+          <p>Agent proposals contain insured names, dates of birth and claim numbers. Per the recorded decision iVALT
+            owns the audit trail — storing that content for ~5 years may make us a <strong>data processor for
+              regulated health and insurance data</strong>: BAA obligations, breach-notification duties, retention
+            requirements.</p>
+        </div>
+        <div class="call key">
+          <div class="ct">The alternative worth evaluating</div>
+          <p>TechNuff retains the payload; iVALT stores a <strong>content hash plus display-safe metadata</strong>
+            alongside the identity assertion. Still proves who approved what, when and where — without holding the
+            regulated content. Smaller compliance scope, portable across verticals.</p>
+        </div>
+        <p style="font-size:.9rem"><strong>This is a legal review, not an engineering decision.</strong> It resolves
+          before the architecture is locked. If full storage is kept, it should be a deliberate priced position, not
+          a default.</p>
+        <div class="discuss">Legal: full payload storage vs. hash + metadata — which model do we want?</div>
+      </div>
+    </section>
+
+    <!-- 10 bigger prize -->
+    <section class="slide dark">
+      <div class="shell">
+        <div class="kicker"><span class="n">10</span> The bigger prize</div>
+        <h2>This is a platform, not a partner's customization.</h2>
+        <p class="sub">TechNuff builds the agents. We own the trust boundary every agent must cross.</p>
+        <div class="call key" style="background:rgba(238,251,248,.08);border-left-color:var(--teal)">
+          <div class="ct" style="color:var(--teal)">From one integration to a distributable product</div>
+          <p style="color:#C6D8EA">Expose approval as an <strong>MCP server</strong> — a callable tool like <span
+              class="q">request_human_approval(action, context, evidence)</span>. Any agent framework adopts iVALT
+            without a bespoke integration. TechNuff's custom build becomes the product, and our internal MCP POC work
+            lands in a real customer requirement.</p>
+        </div>
+        <div class="grid2" style="margin-top:18px">
+          <div class="card dark-card">
+            <h3>What changes</h3>
+            <ul>
+              <li>From identity vendor to <strong>the authorization layer for autonomous AI</strong></li>
+              <li>A category forming now, with no established incumbent</li>
+              <li>Only the decision layer is missing — everything else exists</li>
+            </ul>
+          </div>
+          <div class="card dark-card">
+            <h3>Shared with partners</h3>
+            <ul>
+              <li>Raj called audit &amp; messaging mandatory across regulated verticals</li>
+              <li>Insurance is the starting vertical; finance, banking, healthcare follow on the same mechanism</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 the ask -->
+    <section class="slide dark">
+      <div class="shell cover">
+        <div class="kicker"><span class="n">11</span> Decision needed</div>
+        <h1>The ask
+          <span class="lo">Three decisions to close this meeting.</span>
+        </h1>
+        <div class="chain" style="margin-top:30px;padding-left:30px">
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">1 — Endorse the direction</div>
+            <div class="sd">Build the approval platform as a new product on the existing identity stack. Current app
+              untouched.</div>
+          </div>
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">2 — Commission legal review</div>
+            <div class="sd">Data ownership model — full payload vs. hash + metadata — before architecture is locked.</div>
+          </div>
+          <div class="node act">
+            <div class="st" style="color:#EAF1F9">3 — Commercial framing</div>
+            <div class="sd">Funded build for TechNuff or platform investment? Exclusivity expectations? Decides
+              sequencing.</div>
+          </div>
+        </div>
+        <div class="rec" style="margin-top:24px;padding:20px 26px">
+          <div class="rl">Bottom line</div>
+          <p style="font-size:.9rem">Agents need humans they can't fake. We own the proof. Building the decision layer
+            is a credible route into AI infrastructure using assets we already have.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="frame">
+    <div class="nm"><img src="https://www.ivalt.com/logo.png" alt=""><span>Engineering · Agent Approval Platform</span></div>
+    <div class="right">
+      <div class="ctr" id="counter">01 / 11</div>
+      <button class="menu" id="menu">Grid</button>
+    </div>
+  </div>
+
+  <div class="navrow">
+    <span class="hint">← → navigate · G grid · F fullscreen</span>
+    <button id="prev" aria-label="Previous slide">&larr;</button>
+    <button id="next" aria-label="Next slide">&rarr;</button>
+  </div>
+
+  <div class="rail"><span id="bar"></span></div>
+
+  <script>
+    (function () {
+      var slides = [].slice.call(document.querySelectorAll('.slide'));
+      var counter = document.getElementById('counter');
+      var bar = document.getElementById('bar');
+      var prev = document.getElementById('prev');
+      var next = document.getElementById('next');
+      var menu = document.getElementById('menu');
+      var names = ['The thesis', 'Why now', 'We own the hard part', 'How it surfaced', 'The product',
+        'Why a new product', 'The defensibility engine', 'What it takes', 'The pause', 'The bigger prize', 'The ask'];
+      var cur = 0;
+      var ov = null;
+
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+      function go(i) {
+        i = Math.min(slides.length - 1, Math.max(0, i));
+        if (i === cur) return;
+        slides[cur].classList.remove('on');
+        cur = i;
+        slides[cur].classList.add('on');
+        slides[cur].scrollTop = 0;
+        counter.textContent = pad(cur + 1) + ' / ' + slides.length;
+        bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+        prev.disabled = cur === 0;
+        next.disabled = cur === slides.length - 1;
+        paintGrid();
+      }
+
+      function paintGrid() {
+        if (ov) {
+          [].forEach.call(ov.querySelectorAll('button'), function (b, i) {
+            b.classList.toggle('cur', i === cur);
+          });
+        }
+      }
+
+      function toggleGrid() {
+        if (ov) { ov.remove(); ov = null; menu.textContent = 'Grid'; return; }
+        ov = document.createElement('div');
+        ov.className = 'ov';
+        slides.forEach(function (s, i) {
+          var b = document.createElement('button');
+          b.innerHTML = '<span class="k">' + pad(i + 1) + ' — slide</span>' + names[i];
+          b.addEventListener('click', function () { toggleGrid(); go(i); });
+          ov.appendChild(b);
+        });
+        menu.textContent = 'Close';
+        document.body.appendChild(ov);
+        paintGrid();
+      }
+
+      prev.addEventListener('click', function () { go(cur - 1); });
+      next.addEventListener('click', function () { go(cur + 1); });
+      menu.addEventListener('click', function () { toggleGrid(); });
+
+      document.addEventListener('keydown', function (e) {
+        if (ov) { if (e.key === 'Escape') toggleGrid(); return; }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault(); go(cur + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault(); go(cur - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault(); go(0);
+        } else if (e.key === 'End') {
+          e.preventDefault(); go(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'g') {
+          e.preventDefault(); if (!ov) toggleGrid();
+        } else if (e.key.toLowerCase() === 'f') {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else document.documentElement.requestFullscreen();
+        }
+      });
+
+      window.addEventListener('touchstart', function (e) {
+        window._tx = e.touches[0].clientX;
+      }, { passive: true });
+      window.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - window._tx;
+        if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      go(0);
+      prev.disabled = true;
+    })();
+  </script>
+</body>
+
+</html>
